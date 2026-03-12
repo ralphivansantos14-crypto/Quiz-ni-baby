@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abnormal Psychology Quiz 💙</title>
+<style>
+  :root { --theme-color: #5dade2; } /* 🩵 theme */
+  body { font-family: Arial, sans-serif; margin: 20px; background-color: #eaf4fc; display: flex; flex-direction: column; align-items: center; }
+  h1 { color: var(--theme-color); text-align: center; }
+  .question-container { width: 100%; max-width: 700px; border: 2px solid var(--theme-color); border-radius: 12px; padding: 20px; background-color: #fff; margin-bottom: 20px; }
+  .options button { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 10px; font-size: 16px; border-radius: 8px; border: 2px solid var(--theme-color); background-color: #f0f8ff; cursor: pointer; transition: 0.2s; }
+  .options button:hover { background-color: var(--theme-color); color: #fff; }
+  .message { font-size: 16px; margin-top: 8px; font-style: italic; color: #555; }
+  #nextBtn, #submitBtn { padding: 12px 24px; font-size: 18px; border: none; border-radius: 12px; cursor: pointer; margin-top: 15px; background-color: var(--theme-color); color: #fff; }
+  #nextBtn:hover, #submitBtn:hover { background-color: #3b8edb; }
+  #score { font-size: 22px; font-weight: bold; margin-top: 20px; text-align: center; color: var(--theme-color); }
+</style>
+</head>
+<body>
+
+<h1>Abnormal Psychology Quiz 💙</h1>
+<div class="question-container" id="quiz"></div>
+<button id="nextBtn" style="display:none;">Next Question</button>
+<div id="score"></div>
+
+<script>
+// FULL 50 QUESTIONS (EXACT WORDINGS FROM YOUR REVIEWER)
+const questions = [
+  {q:"1) A branch of psychology that deals with helping a person with behavioral disorders cope.", options:["Psychopathology","Clinical Psychology","Abnormal Psychology","Psychiatry"], answer:"B"},
+  {q:"2) Abnormality seen when an individual violates cultural practices.", options:["Norm Violation","Statistical Rarity","Maladaptive Behavior","Personal Discomfort"], answer:"A"},
+  {q:"3) Likelihood of another disorder alongside a mental disorder.", options:["Comorbidity","Covalence","Copresence","Coexistence"], answer:"A"},
+  {q:"4) Perspective focused on childhood experiences and unconscious behavior.", options:["Humanistic","Neuroscientific","Clinical","Psychodynamic"], answer:"D"},
+  {q:"5) Perspective seeing abnormal behavior as learned from experiences.", options:["Neuroscience","Diagnostic","Psychodynamic","Behavioral"], answer:"D"},
+  {q:"6) Prehistoric method of boring a hole in the skull to release spirits.", options:["Exorcism","Trephination","Redrum","Sacrificial Ceremony"], answer:"B"},
+  {q:"7) Model where genetic tendency + environment triggers disorder.", options:["Psychodynamic Model","Delirium Congruence","Diathesis-Stress Model","Behavioral Model"], answer:"C"},
+  {q:"8) Axis covering medical conditions affecting mental condition.", options:["Axis I","Axis II","Axis III","Axis IV"], answer:"C"},
+  {q:"9) People's expectations influencing politician stress belongs to which axis?", options:["Axis I","Axis II","Axis III","Axis IV"], answer:"D"},
+  {q:"10) What happened to multiaxial system in DSM-5?", options:["Added axes","Modified axes","Abolished system","Remade axes"], answer:"C"},
+  {q:"11) An action a person feels compelled to repeat to alleviate anxiety.", options:["Obsession","Compulsion","Hallucination","Reactions"], answer:"B"},
+  {q:"12) A mood state of tension and apprehension about future danger.", options:["Fear","Apprehension","Anxiety","Anger"], answer:"C"},
+  {q:"13) Persistent beliefs contrary to reality.", options:["Hallucinations","Self-made beliefs","Paranoia","Delusions"], answer:"D"},
+  {q:"14) Symptoms to determine personality disorder EXCEPT:", options:["Peculiar capacity to get under skin of others","Reactive response to environment","Maladaptive behaviors mostly ego-syntonic","None of the above"], answer:"D"},
+  {q:"15) Individual lacking concern for others, predatory behavior. Cluster?", options:["Cluster A","Cluster B","Cluster C","Cluster D"], answer:"B"},
+  {q:"16) Procedure before intervention, clinician informs client and asks permission.", options:["Agreement","Informed Consent","Privacy","Clinical Assessment"], answer:"B"},
+  {q:"17) Melissa opens/closes door 4 times to reduce anxiety, spreading to life.", options:["No diagnosable disorder","OCD","OCPD","Schizotypal PD"], answer:"B"},
+  {q:"18) Persistent tension and anxiety, trouble controlling worry.", options:["OCD","Agoraphobia","Generalized Anxiety Disorder","Dysthymia"], answer:"C"},
+  {q:"19) Ana falls to knees seeing ex, trouble breathing/numbness.", options:["Traumatic Epileptic Response","Panic Attack","Grand Mal Seizure","Petite Mal Seizure"], answer:"B"},
+  {q:"20) Extreme fear of disease or dysfunction.", options:["Conversion Disorder","OCD","Organic Obsession Disorder","Hypochondriasis"], answer:"D"},
+  {q:"21) Most common drug in the Philippines.", options:["Shabu","Marijuana","Amphetamines","Caffeine"], answer:"D"},
+  {q:"22) Psychogenic Amnesia example: raped as child. Biogenic Amnesia example:", options:["Identity crisis","Death of spouse","Being cheated on","Car accident"], answer:"D"},
+  {q:"23) Official name of Multiple Personality Disorder in DSM-5.", options:["Multiple Personality Disorder","Dislocated Persona Disorder","Dysthymic Disorder","Dissociative Identity Disorder"], answer:"D"},
+  {q:"24) Woman appears in Baguio unaware how she arrived. Disorder?", options:["Psychogenic Amnesia","Dissociative Fugue","Alzheimer’s Disease","Dementia Praecox"], answer:"B"},
+  {q:"25) IQ 50–69 classified as:", options:["Severe ID","Profound ID","Mild ID","Moderate ID"], answer:"C"},
+  {q:"26) Least likely cause of intellectual disability:", options:["Physical trauma during birth","Genetics","Lead poisoning","Severe traumatic experiences"], answer:"D"},
+  {q:"27) Person believes a celebrity loves them.", options:["Grandiose","Persecutory","Jealous","Erotomanic"], answer:"D"},
+  {q:"28) Avoids others due to fear of rejection. Disorder?", options:["Dependent PD","Avoidant PD","Paranoid PD","Schizoid PD"], answer:"B"},
+  {q:"29) Drug addicts refer to “crack” as:", options:["Meth","Cocaine","Marijuana","PCP"], answer:"B"},
+  {q:"30) John prefers dolls/makeup, discomfort with male gender role.", options:["Transvestism","Pedophilia","Gender Dysphoria","Cannot be diagnosed"], answer:"C"},
+  {q:"31) Old man exposes himself in public.", options:["Exhibitionist","Voyeur","Pedophile","Necrophile"], answer:"A"},
+  {q:"32) Patient aware of identity, location, and time.", options:["Informed Consent","Privacy","Oriented Times Three","Debriefed"], answer:"C"},
+  {q:"33) Conditioning method, stimulus before orgasm to become aroused by it.", options:["Paraphilia","Fetishistic Learning","Molding","Orgasmic Reconditioning"], answer:"D"},
+  {q:"34) Psychiatrist incorrectly says no disorder but later diagnosed.", options:["False Positive","True Positive","True Negative","False Negative"], answer:"D"},
+  {q:"35) Cause or source of a disorder.", options:["Denotation","Etiology","Occurrence","Prevalence"], answer:"B"},
+  {q:"36) Legal concept: inability to appreciate wrongfulness of actions.", options:["Tangentiality","Insanity","Delirium Tremens","Jus Sanguinis"], answer:"B"},
+  {q:"37) Mood disorder with alternating hypomania and dysthymia.", options:["Bipolar I","Bipolar II","Cyclothymia","Seasonal Affective Disorder"], answer:"C"},
+  {q:"38) Mass hysteria: belief genitals retract into body.", options:["Amok","Dakap","Taijin Kyofusho","Koro"], answer:"D"},
+  {q:"39) Schizophrenia + mood disorder together.", options:["Bipolar Disorder","Undifferentiated Schizophrenia","Hebephrenia","Schizoaffective Disorder"], answer:"D"},
+  {q:"40) Irrational belief others want to harm you.", options:["Delusion","Paranoia","Fear","Anxiety"], answer:"B"},
+  {q:"41) Perceptual disturbance, sensed but not present.", options:["Delusion","Trauma","Hallucination","Poltergeist Activity"], answer:"C"},
+  {q:"42) Rapid onset confusion and disorientation with cognitive deterioration.", options:["Delirium","Dementia","Alzheimer’s Disease","Dementor"], answer:"A"},
+  {q:"43) Paraphilia: rubbing genitals on others in crowds.", options:["Exhibitionism","Fetishism","Voyeurism","Frotteurism"], answer:"D"},
+  {q:"44) Patient complains chest pain, no medical cause, therapy reduces pain. Diagnosis?", options:["Pain Disorder","Somatic Symptom Disorder","Somatic Symptom Disorder with Predominant Pain","Illness Anxiety Disorder"], answer:"C"},
+  {q:"45) Freud: psychological distress converts to physical symptoms. DSM-5 name?", options:["Aphasia Caused by Psychological Distress","Misplaced Somatoform Disorder","Psychological Factors Affecting Medical Condition","Functional Neurological Symptom Disorder"], answer:"D"},
+  {q:"46) Disorder with highest mortality rate?", options:["Psychological Factors Affecting Medical Condition","Persistent Depressive Disorder","Major Depressive Disorder","Anorexia Nervosa"], answer:"D"},
+  {q:"47) Intense concerns about weight and appearance.", options:["Anorexia Nervosa","Bulimia Nervosa","Binge Eating Disorder","Eating Disorders"], answer:"D"},
+  {q:"48) Avoiding activities like stairs due to fear of panic.", options:["Agoraphobic Coping Behaviors","Interoceptive Avoidance","Introceptive Avoidance","Interoceptive Inhibition"], answer:"B"},
+  {q:"49) Psychologist has sexual relations with client. Action?", options:["Terminate psychologist","Assign to another therapist","Reprimand but continue","Allow therapy then terminate later"], answer:"A"},
+  {q:"50) Teacher depressed after student criticizes her. Likely diagnosis?", options:["Adjustment Disorder","Acute Stress Disorder","Post-traumatic Stress Disorder","Dysthymia"], answer:"A"}
+];
+
+// SHUFFLE QUESTIONS
+let shuffledQuestions = questions.sort(()=>Math.random()-0.5);
+
+let currentIndex = 0;
+let score = 0;
+
+const quizContainer = document.getElementById('quiz');
+const nextBtn = document.getElementById('nextBtn');
+const scoreDiv = document.getElementById('score');
+
+function showQuestion(){
+  quizContainer.innerHTML = '';
+  if(currentIndex >= shuffledQuestions.length){
+    // Quiz finished
+    if(score===shuffledQuestions.length){
+      quizContainer.innerHTML = '';
+      nextBtn.style.display='none';
+      scoreDiv.innerHTML=`You scored ${score} out of ${shuffledQuestions.length}! 🎉 I'M ALWAYS PROUD OF YOUU 💖`;
+    } else {
+      quizContainer.innerHTML = '';
+      nextBtn.style.display='none';
+      scoreDiv.innerHTML=`You scored ${score} out of ${shuffledQuestions.length}! 💙 Keep going, baby girl!`;
+    }
+    return;
+  }
+  const q = shuffledQuestions[currentIndex];
+  const qDiv = document.createElement('div');
+  qDiv.innerHTML = `<p><strong>${q.q}</strong></p><div class="options"></div><div class="message" id="msg"></div>`;
+  const optionsDiv = qDiv.querySelector('.options');
+  q.options.forEach((opt,i)=>{
+    const letter = String.fromCharCode(65+i);
+    const btn = document.createElement('button');
+    btn.innerText = `${letter}. ${opt}`;
+    btn.onclick = ()=>{
+      if(btn.disabled) return;
+      const msgDiv = document.getElementById('msg');
+      if(letter===q.answer){
+        btn.innerText = `🩵 ${btn.innerText}`;
+        msgDiv.innerText="GALING NAMAN NG BABY GIRL KOOO MWAAAA 💙";
+        score++;
+      } else {
+        btn.style.backgroundColor='#e74c3c';
+        msgDiv.innerText="YOU DID WELL, BAWII KA SA SUSUNOD HIHI MWAAA 😘";
+        const correctBtn = Array.from(optionsDiv.children).find(b=>b.innerText.startsWith(q.answer));
+        if(correctBtn) correctBtn.innerText = `🩵 ${correctBtn.innerText}`;
+      }
+      Array.from(optionsDiv.children).forEach(b=>b.disabled=true);
+      nextBtn.style.display='inline-block';
+    };
+    optionsDiv.appendChild(btn);
+  });
+  quizContainer.appendChild(qDiv);
+  nextBtn.style.display='none';
+}
+
+nextBtn.onclick = ()=>{
+  currentIndex++;
+  showQuestion();
+};
+
+// Start quiz
+showQuestion();
+</script>
+
+</body>
+</html>
